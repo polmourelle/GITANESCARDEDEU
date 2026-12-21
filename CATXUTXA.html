@@ -63,12 +63,12 @@ button:active{transform:scale(.98)}
 <button id="reset">Mostrar totes les parelles</button>
 <div class="figure" id="figure">
 <img alt="Plànol amb les 102 parelles" src="Imatges/catxutxa.jpg">
-<svg id="overlay" viewBox="0 0 710 767" preserveAspectRatio="none" aria-hidden="true">
-<defs><mask id="dimMask" maskUnits="userSpaceOnUse" x="0" y="0" width="710" height="767">
-<rect x="0" y="0" width="710" height="767" fill="white"/>
+<svg id="overlay" viewBox="0 0 707 767" preserveAspectRatio="none" aria-hidden="true">
+<defs><mask id="dimMask" maskUnits="userSpaceOnUse" x="0" y="0" width="707" height="767">
+<rect x="0" y="0" width="707" height="767" fill="white"/>
 <rect id="hole" x="0" y="0" width="0" height="0" rx="5" fill="black"/>
 </mask></defs>
-<rect id="dim" x="0" y="0" width="710" height="767" fill="#2a1548" opacity="0" mask="url(#dimMask)"/>
+<rect id="dim" x="0" y="0" width="707" height="767" fill="#2a1548" opacity="0" mask="url(#dimMask)"/>
 <rect id="outline" x="0" y="0" width="0" height="0" rx="5" fill="none" stroke="#ffe66d" stroke-width="3"/>
 </svg>
 </div>
@@ -108,14 +108,14 @@ const hole=document.getElementById('hole');
 const dim=document.getElementById('dim');
 const outline=document.getElementById('outline');
 const search=document.getElementById('search');
-const xs=[[335.3,391.9],[192.9,249.4],[477.9,534.4]];
-const ROW0=66.7, PITCH=40.67, MAXROW=15;
+const xs=[[332.5,389.0],[189.5,246.5],[474.5,531.5]];
+const ROWS=[66.5,107,148,188.5,229,270,310.5,351,392,432.5,473.2,514,555,595.5,636,677,717];
 function locate(n){
   const block=Math.floor((n-1)/34);
   const offset=(n-1)%34;
   const col=offset%2;
   const row=Math.floor(offset/2);
-  return {x:xs[block][col],y:ROW0+PITCH*Math.min(row,MAXROW)};
+  return {x:xs[block][col],y:ROWS[Math.min(row,ROWS.length-1)]};
 }
 function showPair(){
   const raw=input.value.trim();
@@ -126,8 +126,8 @@ function showPair(){
   }
   const p=locate(n);
   // Una mica més d'espai al voltant dels dos punts, sense sortir del plànol.
-  const w=38, h=38;
-  const x=Math.max(2, Math.min(710-w-2, p.x-w/2));
+  const w=38, h=40;
+  const x=Math.max(2, Math.min(707-w-2, p.x-w/2));
   const y=Math.max(2, Math.min(767-h-2, p.y-h/2));
   hole.setAttribute('x',x);hole.setAttribute('y',y);
   hole.setAttribute('width',w);hole.setAttribute('height',h);
