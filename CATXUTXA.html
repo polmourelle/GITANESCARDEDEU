@@ -31,6 +31,7 @@ button:active{transform:scale(.98)}
 </style>
 </head>
 <body>
+<audio id="musica" src="Catxutxa.mp3" loop preload="auto" autoplay></audio>
 <main>
 <header>
 <h1>Troba la teva parella</h1>
@@ -57,10 +58,19 @@ button:active{transform:scale(.98)}
 <rect id="outline" x="0" y="0" width="0" height="0" rx="5" fill="none" stroke="#ffe66d" stroke-width="3"/>
 </svg>
 </div>
-<p class="help">Això és només una prova</p>
+<p class="help">Això és només una prova.</p>
 </section>
 </main>
 <script>
+// Música en bucle. Si el navegador bloqueja l'inici automàtic, comença al primer toc o tecla.
+const musica=document.getElementById('musica');
+function iniciaMusica(){
+  musica.play().then(()=>{
+    ['pointerdown','keydown','touchstart'].forEach(ev=>document.removeEventListener(ev,iniciaMusica));
+  }).catch(()=>{});
+}
+iniciaMusica();
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,iniciaMusica));
 const input=document.getElementById('pairNumber');
 const status=document.getElementById('status');
 const reset=document.getElementById('reset');
