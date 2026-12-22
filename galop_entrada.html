@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#623C93">
+<title>Galop d'entrada</title>
+<style>
+:root{color-scheme:dark;--purple:#623C93;--red:#E0243F;--panel:#3a2260;--accent:#E0243F;--muted:#e3d6f5}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#623C93,#8a2a6a 55%,#C41E3A);background-attachment:fixed;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(100%,650px);margin:auto;padding:22px 16px 36px}
+header{text-align:center;margin:4px 0 18px}
+h1{font-size:clamp(24px,5vw,32px);margin:0 0 7px;letter-spacing:-.5px}
+header p{margin:0;color:var(--muted);font-size:14px}
+.panel{background:var(--panel);border:1px solid #8b66c2;border-radius:18px;padding:16px;box-shadow:0 12px 35px #0005}
+.controls{display:flex;gap:10px;align-items:end}
+.field{flex:1;min-width:0}
+label{display:block;color:#f1e8ff;font-size:13px;margin:0 0 7px}
+input{width:100%;height:48px;border-radius:11px;border:1px solid #9a78cf;background:#2a1548;color:#fff;padding:0 14px;font-size:20px;font-weight:700;outline:none}
+input:focus{border-color:#d9c2ff;box-shadow:0 0 0 3px #d9c2ff40}
+button{height:48px;border:0;border-radius:11px;padding:0 17px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+button:active{transform:scale(.98)}
+#reset{display:none;width:100%;margin-top:10px;background:#623C93;color:#fff;height:42px}
+#status{min-height:23px;margin:12px 2px 0;color:#fff;font-size:14px;font-weight:600}
+.figure{margin:16px auto 0;width:min(100%,620px);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 8px 24px #0005;position:relative}
+.figure img{display:block;width:100%;height:auto}
+.figure svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.help{text-align:center;color:#e3d6f5;font-size:12px;margin:12px 0 0}
+.sound,.homeBtn{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));z-index:10;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid #8b66c2;box-shadow:0 4px 14px #0005}
+.sound{right:12px}
+.homeBtn{left:12px}
+.sound svg,.homeBtn svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sound .on{display:none}
+.sound.active .on{display:block}
+.sound.active .off{display:none}
+@media(max-width:420px){main{padding:18px 10px 28px}.panel{padding:13px}.controls{gap:7px}button{padding:0 12px}}
+</style>
+</head>
+<body>
+<audio id="musica" src="Musiques/Galop_entrada.mp3" loop muted preload="auto" autoplay></audio>
+<button type="button" id="homeBtn" class="homeBtn" aria-label="Tornar a l'inici" title="Tornar a l'inici" onclick="location.href='index.html'">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+</button>
+<button type="button" id="soundBtn" class="sound" aria-pressed="false" aria-label="Activar el so" title="Activar el so">
+<svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+<svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+</button>
+<main>
+<header>
+<h1>Galop d'entrada</h1>
+<p>Introdueix el número de parella per destacar la seva zona al plànol.</p>
+</header>
+<section class="panel" aria-label="Cerca de parella">
+<div class="controls">
+<div class="field">
+<label for="pairNumber">Número de parella (1–102)</label>
+<input id="pairNumber" type="number" min="1" max="102" step="1" inputmode="numeric" placeholder="Ex. 35">
+</div>
+<button id="search">Buscar</button>
+</div>
+<div id="status" role="status" aria-live="polite">Es veuran totes les parelles fins que en busquis una.</div>
+<button id="reset">Mostrar totes les parelles</button>
+<div class="figure" id="figure">
+<img alt="Plànol del galop d'entrada amb les 102 parelles" src="Imatges/galop_entrada.png">
+<svg id="overlay" viewBox="0 0 692 770" preserveAspectRatio="none" aria-hidden="true">
+<defs><mask id="dimMask" maskUnits="userSpaceOnUse" x="0" y="0" width="692" height="770">
+<rect x="0" y="0" width="692" height="770" fill="white"/>
+<rect id="hole" x="0" y="0" width="0" height="0" rx="5" fill="black"/>
+</mask></defs>
+<rect id="dim" x="0" y="0" width="692" height="770" fill="#2a1548" opacity="0" mask="url(#dimMask)"/>
+<rect id="outline" x="0" y="0" width="0" height="0" rx="5" fill="none" stroke="#ffe66d" stroke-width="3"/>
+</svg>
+</div>
+<p class="help">Això és només una prova.</p>
+</section>
+</main>
+<script>
+// Música en bucle, que comença silenciada. El botó activa o desactiva el so.
+const musica=document.getElementById('musica');
+const soundBtn=document.getElementById('soundBtn');
+musica.muted=true;
+function iniciaMusica(){
+  musica.play().then(()=>{
+    ['pointerdown','keydown','touchstart'].forEach(ev=>document.removeEventListener(ev,iniciaMusica));
+  }).catch(()=>{});
+}
+iniciaMusica();
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,iniciaMusica));
+function pintaSo(){
+  const activat=!musica.muted;
+  soundBtn.classList.toggle('active',activat);
+  soundBtn.setAttribute('aria-pressed',String(activat));
+  const text=activat?'Silenciar el so':'Activar el so';
+  soundBtn.setAttribute('aria-label',text);
+  soundBtn.title=text;
+}
+soundBtn.addEventListener('click',()=>{
+  musica.muted=!musica.muted;
+  if(musica.paused)musica.play().catch(()=>{});
+  pintaSo();
+});
+pintaSo();
+const input=document.getElementById('pairNumber');
+const status=document.getElementById('status');
+const reset=document.getElementById('reset');
+const hole=document.getElementById('hole');
+const dim=document.getElementById('dim');
+const outline=document.getElementById('outline');
+const search=document.getElementById('search');
+// Tres zones del plànol (coordenades de la imatge, 692x770): x1,y1,x2,y2 dels punts de cada zona.
+const ZONES={
+  baix:    {x1:324,y1:718,x2:358,y2:756,nom:'zona de baix (parelles 1-53)'},
+  esquerra:{x1:50, y1:395,x2:87, y2:428,nom:'zona de l\'esquerra (parells 54-102)'},
+  dreta:   {x1:609,y1:395,x2:647,y2:428,nom:'zona de la dreta (imparells 55-101)'}
+};
+function locate(n){
+  if(n<=53) return ZONES.baix;
+  return n%2===0?ZONES.esquerra:ZONES.dreta;
+}
+function showPair(){
+  const raw=input.value.trim();
+  const n=Number(raw);
+  if(!raw||!Number.isInteger(n)||n<1||n>102){
+    status.textContent='Introdueix un número enter entre 1 i 102.';
+    input.focus();return;
+  }
+  const c=locate(n);
+  const pad=8;
+  const x=Math.max(2,c.x1-pad);
+  const y=Math.max(2,c.y1-pad);
+  const w=Math.min(692-2,c.x2+pad)-x;
+  const h=Math.min(770-2,c.y2+pad)-y;
+  hole.setAttribute('x',x);hole.setAttribute('y',y);
+  hole.setAttribute('width',w);hole.setAttribute('height',h);
+  outline.setAttribute('x',x);outline.setAttribute('y',y);
+  outline.setAttribute('width',w);outline.setAttribute('height',h);
+  dim.setAttribute('opacity','.78');
+  status.textContent=`Parella ${n}: ${c.nom}.`;
+  reset.style.display='block';
+}
+function showAll(){
+  hole.setAttribute('width',0);hole.setAttribute('height',0);
+  outline.setAttribute('width',0);outline.setAttribute('height',0);
+  dim.setAttribute('opacity','0');
+  status.textContent='Es veuen totes les parelles.';
+  reset.style.display='none';
+}
+search.addEventListener('click',showPair);
+input.addEventListener('keydown',e=>{if(e.key==='Enter')showPair()});
+reset.addEventListener('click',showAll);
+</script>
+</body>
+</html>
