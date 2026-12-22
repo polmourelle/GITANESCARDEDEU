@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#623C93">
+<title>Polca</title>
+<style>
+:root{color-scheme:dark;--purple:#623C93;--red:#E0243F;--panel:#3a2260;--accent:#E0243F;--muted:#e3d6f5}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#623C93,#8a2a6a 55%,#C41E3A);background-attachment:fixed;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(100%,650px);margin:auto;padding:22px 16px 36px}
+header{text-align:center;margin:4px 0 18px}
+h1{font-size:clamp(24px,5vw,32px);margin:0 0 7px;letter-spacing:-.5px}
+header p{margin:0;color:var(--muted);font-size:14px}
+.panel{background:var(--panel);border:1px solid #8b66c2;border-radius:18px;padding:16px;box-shadow:0 12px 35px #0005}
+.controls{display:flex;gap:10px;align-items:end}
+.field{flex:1;min-width:0}
+label{display:block;color:#f1e8ff;font-size:13px;margin:0 0 7px}
+input{width:100%;height:48px;border-radius:11px;border:1px solid #9a78cf;background:#2a1548;color:#fff;padding:0 14px;font-size:20px;font-weight:700;outline:none}
+input:focus{border-color:#d9c2ff;box-shadow:0 0 0 3px #d9c2ff40}
+button{height:48px;border:0;border-radius:11px;padding:0 17px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+button:active{transform:scale(.98)}
+#reset{display:none;width:100%;margin-top:10px;background:#623C93;color:#fff;height:42px}
+#status{min-height:23px;margin:12px 2px 0;color:#fff;font-size:14px;font-weight:600}
+.figure{margin:16px auto 0;width:min(100%,620px);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 8px 24px #0005;position:relative}
+.figure img{display:block;width:100%;height:auto}
+.figure svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.help{text-align:center;color:#e3d6f5;font-size:12px;margin:12px 0 0}
+.sound,.homeBtn{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));z-index:10;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid #8b66c2;box-shadow:0 4px 14px #0005}
+.sound{right:12px}
+.homeBtn{left:12px}
+.sound svg,.homeBtn svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sound .on{display:none}
+.sound.active .on{display:block}
+.sound.active .off{display:none}
+@media(max-width:420px){main{padding:18px 10px 28px}.panel{padding:13px}.controls{gap:7px}button{padding:0 12px}}
+</style>
+</head>
+<body>
+<audio id="musica" src="Musiques/Polca.mp3" loop muted preload="auto" autoplay></audio>
+<button type="button" id="homeBtn" class="homeBtn" aria-label="Tornar a l'inici" title="Tornar a l'inici" onclick="location.href='index.html'">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+</button>
+<button type="button" id="soundBtn" class="sound" aria-pressed="false" aria-label="Activar el so" title="Activar el so">
+<svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+<svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+</button>
+<main>
+<header>
+<h1>Polca</h1>
+<p>Introdueix el número de parella per destacar-la al plànol.</p>
+</header>
+<section class="panel" aria-label="Cerca de parella">
+<div class="controls">
+<div class="field">
+<label for="pairNumber">Número de parella (1–102)</label>
+<input id="pairNumber" type="number" min="1" max="102" step="1" inputmode="numeric" placeholder="Ex. 35">
+</div>
+<button id="search">Buscar</button>
+</div>
+<div id="status" role="status" aria-live="polite">Es veuran totes les parelles fins que en busquis una.</div>
+<button id="reset">Mostrar totes les parelles</button>
+<div class="figure" id="figure">
+<img alt="Plànol de la polca amb les 102 parelles" src="Imatges/polca.png">
+<svg id="overlay" viewBox="0 0 692 776" preserveAspectRatio="none" aria-hidden="true">
+<defs><mask id="dimMask" maskUnits="userSpaceOnUse" x="0" y="0" width="692" height="776">
+<rect x="0" y="0" width="692" height="776" fill="white"/>
+<rect id="hole" x="0" y="0" width="0" height="0" rx="5" fill="black"/>
+</mask></defs>
+<rect id="dim" x="0" y="0" width="692" height="776" fill="#2a1548" opacity="0" mask="url(#dimMask)"/>
+<rect id="outline" x="0" y="0" width="0" height="0" rx="5" fill="none" stroke="#ffe66d" stroke-width="3"/>
+</svg>
+</div>
+<p class="help">Això és només una prova.</p>
+</section>
+</main>
+<script>
+// Música en bucle, que comença silenciada. El botó activa o desactiva el so.
+const musica=document.getElementById('musica');
+const soundBtn=document.getElementById('soundBtn');
+musica.muted=true;
+function iniciaMusica(){
+  musica.play().then(()=>{
+    ['pointerdown','keydown','touchstart'].forEach(ev=>document.removeEventListener(ev,iniciaMusica));
+  }).catch(()=>{});
+}
+iniciaMusica();
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,iniciaMusica));
+function pintaSo(){
+  const activat=!musica.muted;
+  soundBtn.classList.toggle('active',activat);
+  soundBtn.setAttribute('aria-pressed',String(activat));
+  const text=activat?'Silenciar el so':'Activar el so';
+  soundBtn.setAttribute('aria-label',text);
+  soundBtn.title=text;
+}
+soundBtn.addEventListener('click',()=>{
+  musica.muted=!musica.muted;
+  if(musica.paused)musica.play().catch(()=>{});
+  pintaSo();
+});
+pintaSo();
+const input=document.getElementById('pairNumber');
+const status=document.getElementById('status');
+const reset=document.getElementById('reset');
+const hole=document.getElementById('hole');
+const dim=document.getElementById('dim');
+const outline=document.getElementById('outline');
+const search=document.getElementById('search');
+// Plànol de 692x776: dos òvals (dalt i baix), cadascun amb una pista exterior (parells) i una d'interior (imparells).
+// Per a cada número: [x, y, angle] del centre del requadre sobre la pista i el seu gir en graus (sentit horari des de dalt).
+const POS={1:[348.0,67.2,0.0],2:[346.2,48.6,359.3],3:[396.2,75.7,20.0],4:[399.0,57.0,18.6],5:[431.0,94.3,36.1],6:[441.3,78.7,35.8],7:[461.9,125.2,53.9],8:[477.2,114.6,54.1],9:[477.8,153.3,67.1],10:[494.1,144.0,66.3],11:[486.3,181.0,78.9],12:[505.0,180.0,79.9],13:[488.9,211.4,91.3],14:[507.5,210.7,90.9],15:[484.8,241.6,103.8],16:[503.1,245.2,103.5],17:[473.2,272.8,117.3],18:[493.7,273.1,114.0],19:[456.8,297.7,129.5],20:[473.6,306.5,128.1],21:[431.0,322.0,143.9],22:[438.2,339.7,145.6],23:[399.2,339.4,158.7],24:[404.4,357.3,159.3],25:[350.3,349.0,179.1],26:[349.8,367.6,179.3],27:[319.9,346.2,191.5],28:[313.6,363.8,192.5],29:[282.3,332.7,207.8],30:[272.7,348.7,208.2],31:[258.3,316.8,219.5],32:[244.5,329.5,220.4],33:[240.4,299.1,229.8],34:[221.4,305.1,232.6],35:[223.1,273.3,242.5],36:[204.9,278.6,243.8],37:[212.0,245.1,254.8],38:[193.1,246.3,256.2],39:[207.2,212.6,268.2],40:[188.5,210.7,269.1],41:[211.9,171.6,285.0],42:[193.9,166.9,285.0],43:[221.1,146.8,295.8],44:[208.6,130.6,299.1],45:[233.3,126.2,305.5],46:[220.2,112.6,306.8],47:[254.9,102.4,318.6],48:[243.3,87.8,319.0],49:[277.5,86.1,330.0],50:[272.0,67.9,331.5],51:[307.9,73.0,343.4],52:[301.2,55.6,342.9],53:[346.0,443.1,359.2],54:[346.1,424.5,359.3],55:[385.2,448.1,15.3],56:[398.2,432.6,18.3],57:[428.3,468.2,34.7],58:[442.6,455.6,36.4],59:[461.6,500.6,53.7],60:[478.4,492.1,54.8],61:[482.0,540.5,72.0],62:[498.9,532.2,71.0],63:[487.7,565.4,82.4],64:[505.7,560.2,81.4],65:[488.8,588.5,91.8],66:[507.4,588.6,91.7],67:[483.1,624.1,106.5],68:[502.1,625.3,105.0],69:[467.6,658.5,121.9],70:[493.0,650.6,114.7],71:[453.1,677.8,131.7],72:[472.4,683.9,128.8],73:[424.9,702.1,146.9],74:[436.1,717.0,146.5],75:[393.9,717.2,161.0],76:[403.8,733.4,159.5],77:[348.0,724.9,180.0],78:[348.0,743.5,180.0],79:[319.3,721.9,191.7],80:[315.7,740.2,191.7],81:[279.8,707.3,209.0],82:[273.5,725.0,207.9],83:[260.4,694.3,218.5],84:[244.6,705.4,220.4],85:[245.6,680.8,226.6],86:[227.4,688.4,229.1],87:[233.3,665.8,234.5],88:[215.4,672.7,236.2],89:[212.4,622.4,254.2],90:[195.0,629.0,253.6],91:[207.2,589.7,267.7],92:[188.5,585.8,269.4],93:[211.2,550.4,283.8],94:[192.6,547.9,283.1],95:[220.9,523.3,295.5],96:[204.3,514.9,295.7],97:[234.5,500.5,306.3],98:[217.9,491.7,305.3],99:[256.5,476.9,319.5],100:[244.6,462.6,319.6],101:[287.6,456.7,334.6],102:[286.1,437.0,337.2]};
+const BOX={w:36,h:22};
+function showPair(){
+  const raw=input.value.trim();
+  const n=Number(raw);
+  if(!raw||!Number.isInteger(n)||n<1||n>102){
+    status.textContent='Introdueix un número enter entre 1 i 102.';
+    input.focus();return;
+  }
+  const p=POS[n];
+  const px=p[0], py=p[1];
+  const x=px-BOX.w/2, y=py-BOX.h/2;
+  const rot=`rotate(${p[2]} ${px} ${py})`;
+  [hole,outline].forEach(el=>{
+    el.setAttribute('x',x);el.setAttribute('y',y);
+    el.setAttribute('width',BOX.w);el.setAttribute('height',BOX.h);
+    el.setAttribute('transform',rot);
+  });
+  dim.setAttribute('opacity','.78');
+  status.textContent=`Parella ${n}: ressaltada al plànol.`;
+  reset.style.display='block';
+}
+function showAll(){
+  hole.setAttribute('width',0);hole.setAttribute('height',0);
+  outline.setAttribute('width',0);outline.setAttribute('height',0);
+  dim.setAttribute('opacity','0');
+  status.textContent='Es veuen totes les parelles.';
+  reset.style.display='none';
+}
+search.addEventListener('click',showPair);
+input.addEventListener('keydown',e=>{if(e.key==='Enter')showPair()});
+reset.addEventListener('click',showAll);
+</script>
+</body>
+</html>
